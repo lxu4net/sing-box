@@ -278,6 +278,20 @@ func (t *Endpoint) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 	return nil
 }
 
+func (t *Endpoint) systemTunOptions(name string, mtu uint32) tun.Options {
+	return tun.Options{
+		Name:                      name,
+		MTU:                       mtu,
+		GSO:                       true,
+		InterfaceScope:            true,
+		InterfaceMonitor:          t.network.InterfaceMonitor(),
+		InterfaceFinder:           t.network.InterfaceFinder(),
+		Logger:                    t.logger,
+		EXP_ExternalConfiguration: true,
+		EXP_MultiPendingPackets:   C.IsDarwin,
+	}
+}
+
 func (t *Endpoint) start(scope *adapter.Scope) error {
 	binding, err := newSystemBinding(t.ctx, t.logger)
 	if err != nil {
@@ -293,16 +307,7 @@ func (t *Endpoint) start(scope *adapter.Scope) error {
 			mtu = uint32(tsTUN.DefaultTUNMTU())
 		}
 		t.systemInterfaceMTU = mtu
-		tunOptions := tun.Options{
-			Name:                      t.systemInterfaceName,
-			MTU:                       mtu,
-			GSO:                       true,
-			InterfaceScope:            true,
-			InterfaceMonitor:          t.network.InterfaceMonitor(),
-			InterfaceFinder:           t.network.InterfaceFinder(),
-			Logger:                    t.logger,
-			EXP_ExternalConfiguration: true,
-		}
+		tunOptions := t.systemTunOptions(t.systemInterfaceName, mtu)
 		systemTun, err := device.OpenTun(&tunOptions, "tailscale", "")
 		if err != nil {
 			return err
