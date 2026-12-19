@@ -21,7 +21,7 @@ func (testNetworkManager) InterfaceFinder() control.InterfaceFinder      { retur
 func TestSystemTunOptions(t *testing.T) {
 	endpoint := &Endpoint{network: testNetworkManager{}}
 	options := endpoint.systemTunOptions("test0", 1280)
-	if got, want := options.EXP_MultiPendingPackets, runtime.GOOS == "darwin"; got != want {
+	if got, want := options.EXP_MultiPendingPackets, runtime.GOOS == "darwin" || runtime.GOOS == "ios"; got != want {
 		t.Errorf("EXP_MultiPendingPackets = %v, want %v", got, want)
 	}
 }
